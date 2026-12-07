@@ -1,0 +1,10 @@
+{
+  "oppdatert": "23.08.2027",
+  "lag": [
+    { "navn": "Skiftlag 1", "porter": [] },
+    { "navn": "Skiftlag 2", "porter": [] },
+    { "navn": "Skiftlag 3", "porter": [] },
+    { "navn": "Skiftlag 4", "porter": [] },
+    { "navn": "Skiftlag 5", "porter": [] }
+  ]
+}

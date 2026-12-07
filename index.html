@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Årslabyrinten Vg2 KPL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom tool, shown on the smartboard
+   IDEA a process plant's site map: halls joined by one pipe route, gates with key letters
+   PICTURE the plant map with the route, YFF side stations and team tokens on their hall
+   COLOUR cobalt title strip, white ground, ink, safety yellow for keys, team colours
+   TYPE Space Grotesk + Inter
+   LAYOUT strip with title and password tiles, map full width, then teams and hall details side by side; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#10141f,#e8ecf6);--soft:light-dark(#5a6275,#9aa3b8);--line:light-dark(#d6dbe7,#283048);--zone:light-dark(#eef2ff,#141a2e);--cob:#1240e0;--key:#ffc81a;--keyink:#1d1600;--yff:light-dark(#0b8a6b,#3fd1a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--cob);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.top h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+.top p{margin:6px 0 0;color:#dfe6ff;max-width:60ch}
+.pw{display:flex;gap:6px;flex-wrap:wrap}
+.pw span{width:44px;height:52px;display:grid;place-items:center;border-radius:6px;font:700 26px "Space Grotesk",sans-serif;background:rgba(255,255,255,.12);color:rgba(255,255,255,.45);border:1px dashed rgba(255,255,255,.4)}
+.pw span.on{background:var(--key);color:var(--keyink);border:1px solid var(--key)}
+.pwl{font-size:13px;color:#dfe6ff;margin-bottom:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.tools select,.tools button{min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;padding:0 14px;font-size:16px}
+.tools select option{color:#10141f}
+.tools button.act{background:var(--key);color:var(--keyink);border-color:var(--key);font-weight:600}
+.status{font-size:13px;color:#dfe6ff}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+</style>
+<header class="band top">
+  <div>
+    <h1>Årslabyrinten gjennom Mjøsverket</h1>
+    <p>Vg2 kjemiprosess- og laboratoriefag 2027/2028. Sju porter, tre utestasjoner og ett passord.</p>
+    <div class="tools">
+      <label class="status" for="teamSel">Vis lag</label>
+      <select id="teamSel"></select>
+      <span class="status" id="saveStatus"></span>
+    </div>
+  </div>
+  <div>
+    <div class="pwl" id="pwLabel">Nøkler for laget</div>
+    <div class="pw" id="pw" aria-live="polite"></div>
+  </div>
+</header>
+
+<style>
+.mapwrap{background:var(--zone);border-bottom:1px solid var(--line)}
+.fig{position:relative;height:clamp(360px,44vw,470px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tall{height:900px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+svg text{paint-order:stroke;stroke:var(--zone);stroke-width:4px}
+.hall{cursor:pointer}
+.hall:focus{outline:none}
+.hall:focus-visible rect{stroke:var(--key);stroke-width:4}
+</style>
+<section class="band mapwrap" aria-label="Kart over labyrinten">
+  <div class="fig" id="fig"><svg id="map" role="img" aria-label="Kart over Mjøsverket med sju haller og tre utestasjoner"></svg></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+.main h2{font-size:28px;margin-bottom:12px}
+.team{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.team:last-child{border-bottom:1px solid var(--line)}
+.tok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px "Space Grotesk",sans-serif}
+.team b{font-weight:600}
+.team small{display:block;color:var(--soft);font-size:13px}
+.keys{display:flex;gap:3px}
+.keys span{width:22px;height:26px;border-radius:4px;display:grid;place-items:center;font:700 13px "Space Grotesk",sans-serif;border:1px dashed var(--line);color:var(--soft)}
+.keys span.on{background:var(--key);border:1px solid var(--key);color:var(--keyink)}
+.bar{grid-column:2/4;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cob)}
+.team input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--bg);color:var(--ink);width:100%}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<section class="band main">
+  <div>
+    <h2>Skiftlagene</h2>
+    <div id="teams"></div>
+    <p class="note">Laget står i den første hallen der porten ikke er passert. Læreren oppdaterer lagene i filen status.json.</p>
+  </div>
+
+<style>
+.hallhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.bigkey{width:56px;height:64px;border-radius:8px;display:grid;place-items:center;background:var(--key);color:var(--keyink);font:700 34px "Space Grotesk",sans-serif;flex:none}
+.weeks{color:var(--soft);margin:6px 0 0}
+.intro{margin:12px 0 4px;max-width:68ch}
+.room{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.room h3{font-size:17px}
+.room p{margin:2px 0 0;font-size:15px}
+.room .src{font-size:13px;color:var(--soft)}
+.forms{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--key);color:var(--keyink);font-weight:600;text-decoration:none;font-size:14px;white-space:nowrap}
+.lvl{font-size:13px;color:var(--soft);white-space:nowrap}
+.gate{margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--zone);border:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.gate b{font-family:"Space Grotesk",sans-serif}
+.gate button{min-height:44px;border-radius:8px;border:1px solid var(--cob);background:var(--bg);color:var(--ink);padding:0 16px;font-weight:600}
+.gate button.on{background:var(--key);border-color:var(--key);color:var(--keyink)}
+.extra{margin-top:10px;font-size:15px;color:var(--soft)}
+@media(max-width:600px){.room{grid-template-columns:1fr}}
+</style>
+  <div id="hall" aria-live="polite"></div>
+</section>
+
+<style>
+.present{margin-top:12px;min-height:44px;border-radius:8px;border:0;background:var(--cob);color:#fff;font-weight:600;padding:0 18px}
+.mini{border:0;background:none;color:var(--cob);font-size:13px;padding:6px 4px;min-height:32px;text-decoration:underline}
+:root[data-theme=dark] .mini{color:#8aa4ff}
+.deck{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;grid-template-rows:auto minmax(0,1fr) auto}
+.deck.open{display:grid}
+.dtop{background:var(--cob);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(4vw,16px)}
+.dtop b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.dtop button,.dnav button{min-height:44px;min-width:44px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;font-size:16px;padding:0 14px}
+.slide{overflow:auto;padding:clamp(24px,5vw,72px) max(6vw,20px);display:grid;align-content:center;gap:18px}
+.slide .k{width:64px;height:72px;border-radius:8px;display:grid;place-items:center;background:var(--key);color:var(--keyink);font:700 38px "Space Grotesk",sans-serif}
+.slide h2{font-size:clamp(34px,5vw,60px)}
+.slide .sub{color:var(--soft);font-size:clamp(17px,2vw,22px);margin:0}
+.slide ul{margin:0;padding-left:1.1em;font-size:clamp(20px,2.6vw,32px);line-height:1.35;max-width:36ch;display:grid;gap:14px}
+.slide ul.res{font-size:clamp(17px,2vw,22px);max-width:60ch;gap:8px}
+.slide a{color:var(--cob)}
+:root[data-theme=dark] .slide a{color:#8aa4ff}
+.slide .src{font-size:15px;color:var(--soft)}
+.dnav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(4vw,16px);border-top:1px solid var(--line)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--cob)}
+</style>
+<div class="deck" id="deck" role="dialog" aria-modal="true" aria-label="Skiftbrief">
+  <div class="dtop"><b id="dTitle">Skiftbrief</b><button type="button" id="dClose">Lukk</button></div>
+  <div class="slide" id="dSlide" aria-live="polite"></div>
+  <div class="dnav"><button type="button" id="dPrev">Forrige</button><div class="dots" id="dDots"></div><button type="button" id="dNext">Neste</button></div>
+</div>
+
+<style>
+.foot{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px 32px}
+.foot h3{font-size:18px;margin-bottom:6px}
+.foot p,.foot li{font-size:15px;margin:0}
+.foot ul{padding-left:18px;margin:0}
+</style>
+<footer class="band foot">
+  <div><h3>Slik spiller dere</h3><ul><li>Hvert rom avsluttes med en dørkode på tre spørsmål.</li><li>Feil kode gir en blindvei: et kort repetisjonsoppdrag neste økt.</li><li>Porten er prøven eller innleveringen i årsplanen. Bestått port gir en nøkkelbokstav.</li></ul></div>
+  <div><h3>Fire stier</h3><ul><li>Grunnstien: basisversjonen av oppgavesettet</li><li>Fagstien: «Med fag»</li><li>Simulatorstien: «Med simuleringsøvelser» og K-Spice</li><li>Ekspertstien: ekstrasettene 10–13</li></ul></div>
+  <div><h3>Dørkoder og kompetansepass</h3><p>Dørkoden tas i skjemaet som rommet lenker til. Det dere leverer i hvert rom, skriver dere inn i kompetansepasset. Læreren vurderer portene og noen utvalgte rom.</p></div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
