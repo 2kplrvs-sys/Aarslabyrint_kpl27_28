@@ -9,7 +9,10 @@ const okUrl=u=>typeof u==="string"&&/^https:\/\//.test(u);
 let LAG=[1,2,3,4,5].map(n=>({navn:"Skiftlag "+n,porter:[]}));
 let team=0,hall=0,dk=[],di=0,teach=false,pw="";
 
-const pos=t=>{const i=Z.findIndex(z=>!t.porter.includes(z.k));return i<0?Z.length:i};
+// Eldre lagstatus brukte bokstavene F A G B R E V. De oversettes til portnummer.
+const GAMMEL={F:"1",A:"2",G:"3",B:"4",R:"5",E:"6",V:"7"};
+const fraGammel=l=>l.map(x=>GAMMEL[x]||x).filter(x=>Z.some(z=>z.id===x));
+const pos=t=>{const i=Z.findIndex(z=>!t.porter.includes(z.id));return i<0?Z.length:i};
 
 function drawMap(){
   const s=$("map"),f=$("fig"),narrow=f.clientWidth<620;
@@ -27,7 +30,7 @@ function drawMap(){
   Z.forEach((z,i)=>{const [x,y]=pts[i],sel=i===hall;
     o+=`<g class="hall" tabindex="0" role="button" data-h="${i}" aria-label="${esc(z.n)}"><rect x="${x-hw/2}" y="${y-hh/2}" width="${hw}" height="${hh}" rx="10" fill="var(--bg)" stroke="${sel?"var(--cob)":"var(--line)"}" stroke-width="${sel?3:1.5}"/><rect x="${x-hw/2+10}" y="${y-14}" width="26" height="30" rx="5" fill="var(--key)"/><text x="${x-hw/2+23}" y="${y+7}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--keyink)" style="stroke:none">${esc(z.k)}</text><text x="${x-hw/2+46}" y="${y-2}" font-size="14" font-weight="600" fill="var(--ink)">${esc(z.n)}</text><text x="${x-hw/2+46}" y="${y+16}" font-size="12" fill="var(--soft)">${esc(z.w.replace(/^Sone \d · /,""))}</text></g>`});
   const [ex,ey]=pts[n-1];
-  o+=`<rect x="${ex-hw/2}" y="${ey-hh/2}" width="${hw}" height="${hh}" rx="10" fill="var(--key)"/><text x="${ex}" y="${ey-4}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--keyink)" style="stroke:none">Fagbrevporten</text><text x="${ex}" y="${ey+16}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--keyink)" style="stroke:none" letter-spacing="2">FAGBREV</text>`;
+  o+=`<rect x="${ex-hw/2}" y="${ey-hh/2}" width="${hw}" height="${hh}" rx="10" fill="var(--key)"/><text x="${ex}" y="${ey-4}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--keyink)" style="stroke:none">Eksamensporten</text><text x="${ex}" y="${ey+16}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--keyink)" style="stroke:none" letter-spacing="2">EKSAMEN</text>`;
   LAG.forEach((t,i)=>{const p=pts[pos(t)],k=LAG.filter((u,j)=>j<i&&pos(u)===pos(t)).length,tx=p[0]-hw/2+14+k*24,ty=p[1]+hh/2+4;
     o+=`<circle cx="${tx}" cy="${ty}" r="11" fill="${COL[i%COL.length]}" stroke="var(--bg)" stroke-width="${i===team?3:2}"/><text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="stroke:none">${i+1}</text>`});
   s.innerHTML=o;
@@ -38,20 +41,20 @@ function render(){
   const t=LAG[team]||LAG[0];
   $("teamSel").innerHTML=LAG.map((u,i)=>`<option value="${i}"${i===team?" selected":""}>${esc(u.navn)}</option>`).join("");
   $("pwLabel").textContent="Nøkler for "+t.navn;
-  $("pw").innerHTML=Z.map(z=>`<span class="${t.porter.includes(z.k)?"on":""}" title="${esc(z.n)}">${esc(z.k)}</span>`).join("");
+  $("pw").innerHTML=Z.map(z=>`<span class="${t.porter.includes(z.id)?"on":""}" title="${esc(z.n)}">${esc(z.k)}</span>`).join("");
   $("legend").innerHTML=LAG.map((u,i)=>`<span><i style="background:${COL[i%COL.length]}"></i>${esc(u.navn)}</span>`).join("")+`<span>Stiplet grønt = utestasjon i YFF</span>`;
-  $("teams").innerHTML=LAG.map((u,i)=>{const p=pos(u),where=p>=Z.length?"Gjennom fagbrevporten":Z[p].n,done=Z.filter(z=>u.porter.includes(z.k)).length;
+  $("teams").innerHTML=LAG.map((u,i)=>{const p=pos(u),where=p>=Z.length?"Gjennom eksamensporten":Z[p].n,done=Z.filter(z=>u.porter.includes(z.id)).length;
     const name=teach?`<input data-name="${i}" value="${esc(u.navn)}" maxlength="30" aria-label="Navn på lag ${i+1}">`:`<b>${esc(u.navn)}</b>`;
-    const keys=teach?Z.map(z=>`<button type="button" data-t="${i}" data-k="${esc(z.k)}" class="${u.porter.includes(z.k)?"on":""}" aria-pressed="${u.porter.includes(z.k)}" title="${esc(z.n)}">${esc(z.k)}</button>`).join(""):Z.map(z=>`<span class="${u.porter.includes(z.k)?"on":""}">${esc(z.k)}</span>`).join("");
+    const keys=teach?Z.map(z=>`<button type="button" data-t="${i}" data-k="${esc(z.id)}" class="${u.porter.includes(z.id)?"on":""}" aria-pressed="${u.porter.includes(z.id)}" title="${esc(z.n)}">${esc(z.k)}</button>`).join(""):Z.map(z=>`<span class="${u.porter.includes(z.id)?"on":""}">${esc(z.k)}</span>`).join("");
     return `<div class="team"><span class="tok" style="background:${COL[i%COL.length]}">${i+1}</span><div>${name}<small>${esc(where)} · ${done} av ${Z.length} porter</small></div><div class="keys">${keys}</div><div class="bar"><i style="width:${Math.round(done/Z.length*100)}%"></i></div></div>`}).join("")+
     (teach?`<div class="tact"><button type="button" id="addLag"${LAG.length>=8?" disabled":""}>Legg til lag</button><button type="button" id="delLag"${LAG.length<=1?" disabled":""}>Fjern siste lag</button><button type="button" id="logout">Logg ut av lærermodus</button></div>`:"");
   $("teamNote").textContent=teach?"Lærermodus: trykk på en bokstav for å krysse av porten, eller endre navnet på laget. Endringene lagres i fanen Lagstatus i regnearket.":"Laget står i den første hallen der porten ikke er passert.";
   $("teachBtn").classList.toggle("act",teach);$("teachBtn").textContent=teach?"Lærermodus på":"Lærer";
-  const z=Z[hall],passed=t.porter.includes(z.k);
+  const z=Z[hall],passed=t.porter.includes(z.id);
   $("hall").innerHTML=`<div class="hallhead"><div><h2>${esc(z.n)}</h2><p class="weeks">${esc(z.w)}</p></div><span class="bigkey">${esc(z.k)}</span></div><button type="button" class="present" data-p="0">Vis skiftbrief for ${esc(z.n)}</button><p class="intro">${esc(z.i)}</p>`+
     z.r.map((r,ix)=>{const f=FORMS[r[0]];return `<div class="room"><div><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p><span class="src">${esc(r[2])}</span> <button type="button" class="mini" data-p="${ix+1}">Vis lysbilde</button></div><div>${okUrl(f)?`<a class="forms" href="${esc(f)}" target="_blank" rel="noopener">Ta dørkoden</a>`:""}</div></div>`}).join("")+
     `<div class="gate"><div><b>Port ${esc(z.k)}</b><br>${esc(z.port)}</div>${teach?`<button type="button" id="gateBtn" class="${passed?"on":""}" aria-pressed="${passed}">${esc(t.navn)}: ${passed?"bestått":"marker som bestått"}</button>`:`<span class="lvl">${esc(t.navn)}: ${passed?"bestått":"ikke passert"}</span>`}</div>`+
-    (z.k==="G"?`<p class="extra">Etter porten: YFF 1 i uke 44–45.</p>`:z.k==="R"?`<p class="extra">Etter porten: YFF 2 i uke 6–7.</p>`:z.k==="E"?`<p class="extra">Etter porten: YFF 3 rundt påske.</p>`:"");
+    (z.id==="3"?`<p class="extra">Etter porten: YFF 1 i uke 44–45.</p>`:z.id==="5"?`<p class="extra">Etter porten: YFF 2 i uke 6–7.</p>`:z.id==="6"?`<p class="extra">Etter porten: YFF 3 rundt påske.</p>`:"");
   drawMap();
 }
 
@@ -59,7 +62,7 @@ function deckFor(z){return [{t:"intro"},...z.r.map(r=>({t:"room",r})),{t:"res"}]
 function showSlide(){const z=Z[hall],d=dk[di];let h="";
   if(d.t==="intro")h=`<span class="k">${esc(z.k)}</span><h2>${esc(z.n)}</h2><p class="sub">${esc(z.w)}</p><ul><li>${esc(z.i)}</li><li>${z.r.length} rom: ${esc(z.r.map(r=>r[0]).join(", "))}</li><li>Port ${esc(z.k)}: ${esc(z.port)}</li></ul>`;
   else if(d.t==="room")h=`<p class="sub">${esc(z.n)} · rom ${di} av ${z.r.length}</p><h2>${esc(d.r[0])}</h2><ul>${(SL[d.r[0]]||[d.r[1]]).map(b=>`<li>${esc(b)}</li>`).join("")}</ul><p class="src">Oppdrag: ${esc(d.r[1])} · Kilde: ${esc(d.r[2])}</p>`;
-  else h=`<p class="sub">${esc(z.n)}</p><h2>Filmer og ressurser</h2><ul class="res">${(RES[z.k]||[]).map(x=>`<li>${okUrl(x[1])?`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`:esc(x[0])}</li>`).join("")}</ul><p class="src">Loops krever innlogging. Filmene ligger i Loops under kapitlet som er nevnt.</p>`;
+  else h=`<p class="sub">${esc(z.n)}</p><h2>Filmer og ressurser</h2><ul class="res">${(RES[z.id]||[]).map(x=>`<li>${okUrl(x[1])?`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`:esc(x[0])}</li>`).join("")}</ul><p class="src">Loops krever innlogging. Filmene ligger i Loops under kapitlet som er nevnt.</p>`;
   $("dSlide").innerHTML=h;$("dTitle").textContent="Skiftbrief · "+z.n;
   $("dDots").innerHTML=dk.map((x,i)=>`<i class="${i===di?"on":""}"></i>`).join("");
   $("dPrev").disabled=di===0;$("dNext").textContent=di===dk.length-1?"Ferdig":"Neste"}
@@ -75,7 +78,8 @@ document.addEventListener("keydown",e=>{if(!$("deck").classList.contains("open")
 const ro=new ResizeObserver(()=>drawMap());ro.observe($("fig"));
 
 if(typeof KOMPETANSEPASS!=="undefined"&&okUrl(KOMPETANSEPASS)){const k=$("kpBtn");k.href=KOMPETANSEPASS;k.hidden=false}
-const h=location.hash.match(/^#([FAGBREV])$/);if(h)hall=Math.max(0,Z.findIndex(z=>z.k===h[1]));
+const h=location.hash.match(/^#hall-([1-7])$/);if(h)hall=Math.max(0,Z.findIndex(z=>z.id===h[1]));
+if(typeof VERSJON!=="undefined")$("ver").textContent=VERSJON;
 render();
 
 
@@ -107,7 +111,7 @@ $("loginForm").addEventListener("submit",e=>{
 });
 $("teams").addEventListener("click",e=>{
   if(!teach)return;const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.k){const t=LAG[+b.dataset.t],k=b.dataset.k;t.porter=t.porter.includes(k)?t.porter.filter(x=>x!==k):Z.map(z=>z.k).filter(x=>x===k||t.porter.includes(x));render();save()}
+  if(b.dataset.k){const t=LAG[+b.dataset.t],k=b.dataset.k;t.porter=t.porter.includes(k)?t.porter.filter(x=>x!==k):Z.map(z=>z.id).filter(x=>x===k||t.porter.includes(x));render();save()}
   else if(b.id==="addLag"&&LAG.length<8){LAG.push({navn:"Skiftlag "+(LAG.length+1),porter:[]});render();save()}
   else if(b.id==="delLag"&&LAG.length>1){LAG.pop();if(team>=LAG.length)team=0;render();save()}
   else if(b.id==="logout"){teach=false;pw="";render()}
@@ -119,13 +123,13 @@ $("teams").addEventListener("input",e=>{
 });
 $("hall").addEventListener("click",e=>{
   if(!teach||e.target.id!=="gateBtn")return;const t=LAG[team],k=Z[hall].k;
-  t.porter=t.porter.includes(k)?t.porter.filter(x=>x!==k):Z.map(z=>z.k).filter(x=>x===k||t.porter.includes(x));render();save();
+  t.porter=t.porter.includes(k)?t.porter.filter(x=>x!==k):Z.map(z=>z.id).filter(x=>x===k||t.porter.includes(x));render();save();
 });
 if(okUrl(window.AARS_API))$("teachBtn").hidden=false;
 
 function bruk(d,kilde){
   if(!d||!Array.isArray(d.lag)||!d.lag.length)throw new Error("tom");
-  LAG=d.lag.slice(0,8).map((t,i)=>({navn:String(t.navn||"Skiftlag "+(i+1)).slice(0,30),porter:Array.isArray(t.porter)?t.porter.map(String):[]}));
+  LAG=d.lag.slice(0,8).map((t,i)=>({navn:String(t.navn||"Skiftlag "+(i+1)).slice(0,30),porter:Array.isArray(t.porter)?fraGammel(t.porter.map(String)):[]}));
   if(team>=LAG.length)team=0;
   $("saveStatus").textContent="Lagstatus fra "+kilde+(d.oppdatert?", oppdatert "+String(d.oppdatert).slice(0,20):"");
   render();

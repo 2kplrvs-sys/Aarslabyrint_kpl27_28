@@ -1,6 +1,8 @@
 # Årslabyrinten gjennom Mjøsverket
 
-Vg2 kjemiprosess- og laboratoriefag 2027/2028. Et kart over skoleåret som sju haller med rom, porter og tre YFF-utestasjoner. Hver hall har en skiftbrief (presentasjon) med ett lysbilde per rom og en liste over filmer og ressurser.
+Versjon 2.0. Endringer står i `VERSJONSLOGG.md`.
+
+Vg2 kjemiprosess- og laboratoriefag 2027/2028. Et kart over skoleåret som sju haller med rom, porter og tre YFF-utestasjoner. Hver port gir en bokstav, og de sju bokstavene blir EKSAMEN: klar for den tverrfaglige praktiske eksamenen i juni. Hver hall har en skiftbrief (presentasjon) med ett lysbilde per rom og en liste over filmer og ressurser.
 
 Siden lagrer ingenting om elevene. Den viser bare innhold og hvor skiftlagene står.
 
@@ -13,6 +15,7 @@ Siden lagrer ingenting om elevene. Den viser bare innhold og hvor skiftlagene st
 | `data.js` | Alt innhold: haller, rom, lysbilder, ressurser og lenker til dørkoder | Når du vil endre et rom eller legge til en lenke |
 | `config.js` | Adressen til nettappen i Google Sheets som gir lagstatus | Én gang, når nettappen er publisert |
 | `status.json` | Reserve: lagstatus hvis nettappen ikke svarer | Bare hvis du ikke bruker nettappen |
+| `VERSJONSLOGG.md` | Hva som er endret i hver versjon | Aldri |
 | `.nojekyll` | Sørger for at GitHub Pages viser filene som de er | Aldri |
 
 ## Legge siden ut på GitHub Pages
@@ -67,10 +70,10 @@ Logg ut med knappen «Logg ut av lærermodus» eller ved å laste siden på nytt
 Åpne `status.json` på GitHub, trykk blyanten og legg bokstaven til i listen for laget:
 
 ```json
-{ "navn": "Skiftlag 1", "porter": ["F", "A"] }
+{ "navn": "Skiftlag 1", "porter": ["1", "2"] }
 ```
 
-Rekkefølgen på portene er F, A, G, B, R, E, V. Laget står i den første hallen der porten ikke er passert. Endre også `oppdatert` til dagens dato. Trykk «Commit changes», så er siden oppdatert etter kort tid.
+Portene har nummer 1–7: 1 Inngangsporten (E), 2 Sone 1 (K), 3 Sone 2 (S), 4 Sone 3 (A), 5 Sone 4 (M), 6 Sone 5 (E), 7 Sone 6 (N). Laget står i den første hallen der porten ikke er passert. Endre også `oppdatert` til dagens dato. Trykk «Commit changes», så er siden oppdatert etter kort tid.
 
 Når lagene byttes ved YFF, kan du endre navnene og listene. Elevenes egen fremdrift føres i regnearket, ikke her.
 
@@ -103,10 +106,10 @@ Rommet får da en gul knapp, «Ta dørkoden». Bare lenker som starter med `http
 
 - Rommene står i `Z` i `data.js` som `[navn, oppdrag, kilde]`.
 - Kjernepunktene på lysbildet står i `SL`, med romnavnet som nøkkel.
-- Filmer og ressurser per hall står i `RES`, med hallens bokstav som nøkkel.
+- Filmer og ressurser per hall står i `RES`, med portnummeret (1–7) som nøkkel.
 
 Hvis du endrer navnet på et rom, endrer du det både i `Z`, `SL` og eventuelt `FORMS`.
 
 ## Direkte lenke til en hall
 
-Legg til `#` og hallens bokstav i adressen, for eksempel `…/aarslabyrint/#B` for Energisentralen.
+Legg til `#hall-` og portnummeret i adressen, for eksempel `…/aarslabyrint/#hall-4` for Energisentralen.

@@ -1,21 +1,23 @@
 /* Årslabyrinten – innhold
    Her redigerer du hallene, rommene, lysbildene og ressursene.
-   Z   = hallene (soner) med rom: [navn, oppdrag, kilde]
+   Z   = hallene (soner) med rom: [navn, oppdrag, kilde]. k = bokstav i EKSAMEN, id = portnummer
    SL  = kjernepunkter på lysbildet for hvert rom (nøkkel = romnavn)
-   RES = filmer og ressurser per hall (nøkkel = bokstav). Tom lenke = bare tekst
+   RES = filmer og ressurser per hall (nøkkel = portnummer 1–7). Tom lenke = bare tekst
    FORMS = lenke til dørkoden (Microsoft eller Google Forms) per rom. Tom = ingen knapp
 */
+
+const VERSJON = "2.0";
 
 /* Lenke til malen for kompetansepasset (Google Docs, OneNote eller Word på nett).
    Lim inn lenken mellom anførselstegnene. Tom = ingen knapp. */
 const KOMPETANSEPASS = "";
 
 const Z=[
-{k:"F",n:"Inngangsporten",w:"Uke 34–35",i:"Klassen møter verket og får adgangskort.",port:"HMS-quiz med verneutstyr, piktogram og nødprosedyrer. Må kunnes før lab.",r:[
+{k:"E",id:"1",n:"Inngangsporten",w:"Uke 34–35",i:"Klassen møter verket og får adgangskort.",port:"HMS-quiz med verneutstyr, piktogram og nødprosedyrer. Må kunnes før lab.",r:[
 ["Resepsjonen","Velkommen som nyansatt. Elevene ser kartet, blir delt i skiftlag og fyller ut forsiden i kompetansepasset","Kompetansepasset, Loops: introduksjon"],
 ["Garderoben","Verneutstyr, farepiktogram, 5S på egen labplass og Ta-to","Loops 1.4"],
 ["Personalkontoret","Avtale om arbeidspraksis for YFF og forventninger til en arbeidsplass","YFF"]]},
-{k:"A",n:"Råvaremottaket",w:"Sone 1 · uke 35–39",i:"Råstoffet kommer inn. FSE og LEAN tas først, før høstferien og første utplassering.",port:"Uke 39: FSE-test, prøve i bearbeiding og transport (KT) og i syrer og baser (ADK). FSE må være bestått før YFF 1.",r:[
+{k:"K",id:"2",n:"Råvaremottaket",w:"Sone 1 · uke 35–39",i:"Råstoffet kommer inn. FSE og LEAN tas først, før høstferien og første utplassering.",port:"Uke 39: FSE-test, prøve i bearbeiding og transport (KT) og i syrer og baser (ADK). FSE må være bestått før YFF 1.",r:[
 ["Koblingsrommet","FSE og sikring av energikilder: frakobling, lås og merk, førstehjelp ved strømulykke","FSE, oppgavesett 05"],
 ["LEAN-verkstedet","5S, ett-punktsleksjon og jakt på sløsing på verkstedet eller laben","Loops 1.4"],
 ["Råvarelageret","Mineralske, organiske og fornybare råstoff","Loops 2.1"],
@@ -24,14 +26,14 @@ const Z=[
 ["Vekta","Inn = ut: masse- og energibalanse","Oppgavesett 02"],
 ["Labben","Mol, støkiometri og titrering med lab-rapport","Loops 4.1, 4.3, 4.4"],
 ["Måleverkstedet","Måling på nivåmodellen og tempmodellen. ESD og sikkerhetssystemer","Loops 3.1, 3.2"]]},
-{k:"G",n:"Separasjonshallen",w:"Sone 2 · uke 40–43",i:"Stoffene skilles. Meieriet i Brumunddal og kaffebrenneren er eksemplene. Høstferie i uke 41.",port:"Uke 43: Lab-rapport fra separasjon og innlevering om et av meieriets flytskjemaer.",r:[
+{k:"S",id:"3",n:"Separasjonshallen",w:"Sone 2 · uke 40–43",i:"Stoffene skilles. Meieriet i Brumunddal og kaffebrenneren er eksemplene. Høstferie i uke 41.",port:"Uke 43: Lab-rapport fra separasjon og innlevering om et av meieriets flytskjemaer.",r:[
 ["Destillasjonstårnet","Mekanisk og termisk separasjon","Loops 2.3"],
 ["Renseanlegget","Drikkevann, avløp og biogass. Arbeidstillatelse og gassfare","Oppgavesett 03"],
 ["Meieriet","Separator, pasteurisering og HACCP med de ekte flytskjemaene","Oppgavesett 04"],
 ["Kaffebrenneriet","Risting, kjøling, syklon for sølvhinne, maling og massebalanse for vekttapet","Kaffebrenneren"],
 ["Møterommet","Bedriftsorganisering, skiftarbeid og innovasjon","Loops 1.2, 1.3"],
 ["Tillitsvalgtkontoret","Arbeidslivets plikter og rettigheter, likeverdig yrkesfellesskap","ADK-arket, Loops 4.8"]]},
-{k:"B",n:"Energisentralen",w:"Sone 3 · uke 46–51",i:"Damp, varme, vedlikehold og juleølet. Ingen KT-fredag i uke 51.",port:"Uke 50: Prøve i separasjon og energi (KT) og i redoks og elektrokjemi (ADK).",r:[
+{k:"A",id:"4",n:"Energisentralen",w:"Sone 3 · uke 46–51",i:"Damp, varme, vedlikehold og juleølet. Ingen KT-fredag i uke 51.",port:"Uke 50: Prøve i separasjon og energi (KT) og i redoks og elektrokjemi (ADK).",r:[
 ["Vedlikeholdsverkstedet","Forebyggende vedlikehold, LEAN-forbedringsforslag og sikker frakobling","Loops 3.3"],
 ["Kvalitetskontoret","Internkontroll, loggføring og ISO-standarder","Loops 4.2"],
 ["Dampsentralen","Varmeveksling og Q = m·c·ΔT. Flytskjema for damp 3201","Oppgavesett 05"],
@@ -39,7 +41,7 @@ const Z=[
 ["Bryggeriet 1","Juleølet: mesking, koking, nedkjøling og energiberegning. Gjærer i juleferien","Oppgavesett 02, 04, 05"],
 ["Elektrolaben","Redoks, galvanisk celle og elektrolyse","Loops 4.7"],
 ["Julerommet","Julelabyrinten og julekalenderen (bonus)","Julelabyrinten"]]},
-{k:"R",n:"Reaktorhallen",w:"Sone 4 · uke 1–5",i:"Stoffene reagerer. Halvtårsprøven i uke 3 er midtveisslusa.",port:"Uke 5: Lab-rapport fra elektrokjemi (KT) og driftsrapport (P&T). Rett før YFF 2.",r:[
+{k:"M",id:"5",n:"Reaktorhallen",w:"Sone 4 · uke 1–5",i:"Stoffene reagerer. Halvtårsprøven i uke 3 er midtveisslusa.",port:"Uke 5: Lab-rapport fra elektrokjemi (KT) og driftsrapport (P&T). Rett før YFF 2.",r:[
 ["Reaktoren","Satsvis reaktor, CSTR, rørreaktor og løpsk reaksjon","Loops 2.6, sett 11"],
 ["Bryggeriet 2","Gjæringstanken som bioreaktor: densitet, alkohol, CO₂, gjær i mikroskop, CIP og HACCP","Sett 04 og 08"],
 ["Raffineriet","Fra brønn til produkt. Olje- og gassanlegget i K-Spice","Oppgavesett 06"],
@@ -47,14 +49,14 @@ const Z=[
 ["Vannlaben","Vannanalyse som tverrfaglig prosjekt","ADK uke 2"],
 ["Skiftlederkontoret","Driftslogg og avviksrapport","P&T uke 5"],
 ["HR-kontoret","CV og søknad om læreplass","YFF uke 4"]]},
-{k:"E",n:"Kontrollrommet",w:"Sone 5 · uke 8 og 10 til YFF 3",i:"Anlegget kjøres sikkert, testes og skal belaste miljøet minst mulig. Vinterferie i uke 9.",port:"Prosjektrapport og presentasjon.",r:[
+{k:"E",id:"6",n:"Kontrollrommet",w:"Sone 5 · uke 8 og 10 til YFF 3",i:"Anlegget kjøres sikkert, testes og skal belaste miljøet minst mulig. Vinterferie i uke 9.",port:"Prosjektrapport og presentasjon.",r:[
 ["Pipa","Gassrensing: syklon, posefilter og elektrofilter","Loops"],
 ["Miljøavdelingen","Avfallshierarki, CCS og sirkulær økonomi","Oppgavesett 09"],
 ["Revisjonsstansen","Trykktest, lekkasjetest og pigging i K-Spice","Oppgavesett 13"],
 ["Kontrollrommet 2","Alarmer, nedstengning og forriglingsmatrise i K-Spice","Oppgavesett 01"],
 ["Prosjektrommet","Tverrfaglig prosjekt fra råstoff til produkt","Alle fag"],
 ["Prøvekjøringen","Øvingseksamen","Alle fag"]]},
-{k:"V",n:"Utskipningskaia",w:"Sone 6 · etter YFF 3 til uke 20",i:"Lagene går tilbake gjennom labyrinten og tar igjen svake rom.",port:"Vurderingssamtalen. Sju bokstaver gir FAGBREV.",r:[
+{k:"N",id:"7",n:"Utskipningskaia",w:"Sone 6 · etter YFF 3 til uke 20",i:"Lagene går tilbake gjennom labyrinten og tar igjen svake rom.",port:"Vurderingssamtalen. Sju bokstaver gir EKSAMEN, og dere er klare for den tverrfaglige praktiske eksamenen i juni.",r:[
 ["Kvalitetskontrollen","Velg rom å ta på nytt ut fra kompetansepasset","Kompetansepasset"],
 ["Simulatorskiftet","Et helt skift i K-Spice med oppstart, feil og nedstengning","K-Spice"],
 ["Eksamensrommet","Tidligere eksamensoppgaver i grupper","Eksamen vår 2026"],
@@ -103,13 +105,13 @@ const SL={
 "Eksamensrommet":["Løs tidligere eksamensoppgaver i grupper","Forklar med fagord og skisser"],
 "Kaia":["Forklar et anlegg etter huskeregelen","Bruk nivåmodellen, tempmodellen eller kaffebrenneren"]};
 const RES={
-F:[["Loops 1.4 Helse, miljø og sikkerhet",L],["Arbeidstilsynet","https://www.arbeidstilsynet.no"]],
-A:[["Loops 1.4 Ta-to, 5S og Lean",L],["Loops 2.1 og 2.2 Råstoff, bearbeiding og transport",L],["Loops 3.1 og 3.2 Måleutstyr og sikkerhetssystemer",L],["Loops 4: Titrering 1–3 (filmer)",L],["Loops 4: Kalibrering av fullpipette og automatpipette (film)",L],["PhET-simuleringer i kjemi på norsk",PHET],["Oppgavesett 01 og 02, FSE og oppgavesett 05",""]],
-G:[["Loops 2.3 Separasjonsteknikk",L],["Loops 4.8 Arbeidslivets plikter og rettigheter",L],["Oppgavesett 03 og 04",""],["Flytskjemaene fra meieriet og HACCP-planen",""],["ADK-arket «Arbeidslivets rettigheter og plikter»",""]],
-B:[["Simulering av nivået i en tank (PID)",PID],["Simulering av saftblandeanlegg",SAFT],["Loops 3.3 Vedlikehold",L],["Loops 3.6 og 3.7 Regulering",L],["Loops 4.7 Redoks og elektrokjemi",L],["Oppgavesett 05 og flytskjema for damp 3201",""]],
-R:[["Loops 2.6 Prosesser",L],["Oppgavesett 06, 07, 11 og 12",""],["PhET-simuleringer i kjemi på norsk",PHET],["K-Spice: olje- og gassanlegget",""]],
-E:[["Loops: Gassrenseanlegg",L],["Oppgavesett 09 og 13",""],["K-Spice: alarmer, nedstengning og PIG-mottaker",""]],
-V:[["2KPL eksamen vår 2026, oppgave 1–6",""],["Kompetansepasset",""],["K-Spice",""]]};
+"1":[["Loops 1.4 Helse, miljø og sikkerhet",L],["Arbeidstilsynet","https://www.arbeidstilsynet.no"]],
+"2":[["Loops 1.4 Ta-to, 5S og Lean",L],["Loops 2.1 og 2.2 Råstoff, bearbeiding og transport",L],["Loops 3.1 og 3.2 Måleutstyr og sikkerhetssystemer",L],["Loops 4: Titrering 1–3 (filmer)",L],["Loops 4: Kalibrering av fullpipette og automatpipette (film)",L],["PhET-simuleringer i kjemi på norsk",PHET],["Oppgavesett 01 og 02, FSE og oppgavesett 05",""]],
+"3":[["Loops 2.3 Separasjonsteknikk",L],["Loops 4.8 Arbeidslivets plikter og rettigheter",L],["Oppgavesett 03 og 04",""],["Flytskjemaene fra meieriet og HACCP-planen",""],["ADK-arket «Arbeidslivets rettigheter og plikter»",""]],
+"4":[["Simulering av nivået i en tank (PID)",PID],["Simulering av saftblandeanlegg",SAFT],["Loops 3.3 Vedlikehold",L],["Loops 3.6 og 3.7 Regulering",L],["Loops 4.7 Redoks og elektrokjemi",L],["Oppgavesett 05 og flytskjema for damp 3201",""]],
+"5":[["Loops 2.6 Prosesser",L],["Oppgavesett 06, 07, 11 og 12",""],["PhET-simuleringer i kjemi på norsk",PHET],["K-Spice: olje- og gassanlegget",""]],
+"6":[["Loops: Gassrenseanlegg",L],["Oppgavesett 09 og 13",""],["K-Spice: alarmer, nedstengning og PIG-mottaker",""]],
+"7":[["2KPL eksamen vår 2026, oppgave 1–6",""],["Kompetansepasset",""],["K-Spice",""]]};
 
 const YFF=[{after:2,t:"YFF 1",w:"uke 44–45"},{after:4,t:"YFF 2",w:"uke 6–7"},{after:5,t:"YFF 3",w:"rundt påske"}];
 
