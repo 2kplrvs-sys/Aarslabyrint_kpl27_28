@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const okUrl=u=>typeof u==="string"&&/^https:\/\//.test(u);
 
 let LAG=[1,2,3,4,5].map(n=>({navn:"Skiftlag "+n,porter:[]}));
-let team=0,hall=0,dk=[],di=0;
+let team=0,hall=0,dk=[],di=0,teach=false,pw="";
 
 const pos=t=>{const i=Z.findIndex(z=>!t.porter.includes(z.k));return i<0?Z.length:i};
 
@@ -41,11 +41,16 @@ function render(){
   $("pw").innerHTML=Z.map(z=>`<span class="${t.porter.includes(z.k)?"on":""}" title="${esc(z.n)}">${esc(z.k)}</span>`).join("");
   $("legend").innerHTML=LAG.map((u,i)=>`<span><i style="background:${COL[i%COL.length]}"></i>${esc(u.navn)}</span>`).join("")+`<span>Stiplet grønt = utestasjon i YFF</span>`;
   $("teams").innerHTML=LAG.map((u,i)=>{const p=pos(u),where=p>=Z.length?"Gjennom fagbrevporten":Z[p].n,done=Z.filter(z=>u.porter.includes(z.k)).length;
-    return `<div class="team"><span class="tok" style="background:${COL[i%COL.length]}">${i+1}</span><div><b>${esc(u.navn)}</b><small>${esc(where)} · ${done} av ${Z.length} porter</small></div><div class="keys">${Z.map(z=>`<span class="${u.porter.includes(z.k)?"on":""}">${esc(z.k)}</span>`).join("")}</div><div class="bar"><i style="width:${Math.round(done/Z.length*100)}%"></i></div></div>`}).join("");
+    const name=teach?`<input data-name="${i}" value="${esc(u.navn)}" maxlength="30" aria-label="Navn på lag ${i+1}">`:`<b>${esc(u.navn)}</b>`;
+    const keys=teach?Z.map(z=>`<button type="button" data-t="${i}" data-k="${esc(z.k)}" class="${u.porter.includes(z.k)?"on":""}" aria-pressed="${u.porter.includes(z.k)}" title="${esc(z.n)}">${esc(z.k)}</button>`).join(""):Z.map(z=>`<span class="${u.porter.includes(z.k)?"on":""}">${esc(z.k)}</span>`).join("");
+    return `<div class="team"><span class="tok" style="background:${COL[i%COL.length]}">${i+1}</span><div>${name}<small>${esc(where)} · ${done} av ${Z.length} porter</small></div><div class="keys">${keys}</div><div class="bar"><i style="width:${Math.round(done/Z.length*100)}%"></i></div></div>`}).join("")+
+    (teach?`<div class="tact"><button type="button" id="addLag"${LAG.length>=8?" disabled":""}>Legg til lag</button><button type="button" id="delLag"${LAG.length<=1?" disabled":""}>Fjern siste lag</button><button type="button" id="logout">Logg ut av lærermodus</button></div>`:"");
+  $("teamNote").textContent=teach?"Lærermodus: trykk på en bokstav for å krysse av porten, eller endre navnet på laget. Endringene lagres i fanen Lagstatus i regnearket.":"Laget står i den første hallen der porten ikke er passert.";
+  $("teachBtn").classList.toggle("act",teach);$("teachBtn").textContent=teach?"Lærermodus på":"Lærer";
   const z=Z[hall],passed=t.porter.includes(z.k);
   $("hall").innerHTML=`<div class="hallhead"><div><h2>${esc(z.n)}</h2><p class="weeks">${esc(z.w)}</p></div><span class="bigkey">${esc(z.k)}</span></div><button type="button" class="present" data-p="0">Vis skiftbrief for ${esc(z.n)}</button><p class="intro">${esc(z.i)}</p>`+
     z.r.map((r,ix)=>{const f=FORMS[r[0]];return `<div class="room"><div><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p><span class="src">${esc(r[2])}</span> <button type="button" class="mini" data-p="${ix+1}">Vis lysbilde</button></div><div>${okUrl(f)?`<a class="forms" href="${esc(f)}" target="_blank" rel="noopener">Ta dørkoden</a>`:""}</div></div>`}).join("")+
-    `<div class="gate"><div><b>Port ${esc(z.k)}</b><br>${esc(z.port)}</div><span class="lvl">${esc(t.navn)}: ${passed?"bestått":"ikke passert"}</span></div>`+
+    `<div class="gate"><div><b>Port ${esc(z.k)}</b><br>${esc(z.port)}</div>${teach?`<button type="button" id="gateBtn" class="${passed?"on":""}" aria-pressed="${passed}">${esc(t.navn)}: ${passed?"bestått":"marker som bestått"}</button>`:`<span class="lvl">${esc(t.navn)}: ${passed?"bestått":"ikke passert"}</span>`}</div>`+
     (z.k==="G"?`<p class="extra">Etter porten: YFF 1 i uke 44–45.</p>`:z.k==="R"?`<p class="extra">Etter porten: YFF 2 i uke 6–7.</p>`:z.k==="E"?`<p class="extra">Etter porten: YFF 3 rundt påske.</p>`:"");
   drawMap();
 }
@@ -72,6 +77,51 @@ const ro=new ResizeObserver(()=>drawMap());ro.observe($("fig"));
 if(typeof KOMPETANSEPASS!=="undefined"&&okUrl(KOMPETANSEPASS)){const k=$("kpBtn");k.href=KOMPETANSEPASS;k.hidden=false}
 const h=location.hash.match(/^#([FAGBREV])$/);if(h)hall=Math.max(0,Z.findIndex(z=>z.k===h[1]));
 render();
+
+
+/* ---------- Lærermodus: passordet sjekkes av nettappen hos Google ---------- */
+function post(o){return fetch(window.AARS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(r=>r.json())}
+let saving=false,again=false,nameTimer=null;
+function save(){
+  if(!teach)return;
+  if(saving){again=true;return}
+  saving=true;$("saveStatus").textContent="Lagrer i regnearket…";
+  post({handling:"lagre",passord:pw,lag:LAG}).then(res=>{
+    if(!res.ok)throw new Error(res.feil||"Kunne ikke lagre");
+    $("saveStatus").textContent="Lagret i regnearket"+(res.status&&res.status.oppdatert?" "+res.status.oppdatert:"");
+  }).catch(err=>{$("saveStatus").textContent="Ikke lagret: "+err.message}).finally(()=>{saving=false;if(again){again=false;save()}});
+}
+function openLogin(){$("loginErr").textContent="";$("pw1").value="";$("login").classList.add("open");$("pw1").focus()}
+function closeLogin(){$("login").classList.remove("open");$("teachBtn").focus()}
+$("teachBtn").addEventListener("click",()=>{if(teach){teach=false;pw="";render()}else openLogin()});
+$("loginCancel").addEventListener("click",closeLogin);
+$("login").addEventListener("keydown",e=>{if(e.key==="Escape")closeLogin()});
+$("loginForm").addEventListener("submit",e=>{
+  e.preventDefault();const val=$("pw1").value;if(!val)return;
+  $("loginOk").disabled=true;$("loginErr").textContent="Sjekker…";
+  post({handling:"sjekk",passord:val}).then(res=>{
+    if(!res.ok){$("loginErr").textContent=res.feil||"Feil passord";return}
+    pw=val;teach=true;closeLogin();
+    try{bruk(res.status,"regnearket")}catch(x){render()}
+  }).catch(()=>{$("loginErr").textContent="Fikk ikke kontakt med regnearket. Er nettappen publisert med tilgang for alle?"}).finally(()=>{$("loginOk").disabled=false});
+});
+$("teams").addEventListener("click",e=>{
+  if(!teach)return;const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k){const t=LAG[+b.dataset.t],k=b.dataset.k;t.porter=t.porter.includes(k)?t.porter.filter(x=>x!==k):Z.map(z=>z.k).filter(x=>x===k||t.porter.includes(x));render();save()}
+  else if(b.id==="addLag"&&LAG.length<8){LAG.push({navn:"Skiftlag "+(LAG.length+1),porter:[]});render();save()}
+  else if(b.id==="delLag"&&LAG.length>1){LAG.pop();if(team>=LAG.length)team=0;render();save()}
+  else if(b.id==="logout"){teach=false;pw="";render()}
+});
+$("teams").addEventListener("input",e=>{
+  const i=e.target.dataset.name;if(i==null)return;
+  LAG[+i].navn=e.target.value.slice(0,30);
+  clearTimeout(nameTimer);nameTimer=setTimeout(()=>{LAG[+i].navn=LAG[+i].navn.trim()||"Skiftlag "+(+i+1);save()},800);
+});
+$("hall").addEventListener("click",e=>{
+  if(!teach||e.target.id!=="gateBtn")return;const t=LAG[team],k=Z[hall].k;
+  t.porter=t.porter.includes(k)?t.porter.filter(x=>x!==k):Z.map(z=>z.k).filter(x=>x===k||t.porter.includes(x));render();save();
+});
+if(okUrl(window.AARS_API))$("teachBtn").hidden=false;
 
 function bruk(d,kilde){
   if(!d||!Array.isArray(d.lag)||!d.lag.length)throw new Error("tom");

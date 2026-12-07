@@ -43,6 +43,25 @@ Nettappen sender bare lagnavn og hvilke porter lagene har passert. Den sender al
 
 Hvis skolens Google-konto ikke tillater tilgang for «Alle», kan ikke spillet hente fra regnearket. Da bruker det `status.json` i stedet. Linjen øverst på siden viser hvor lagstatusen kommer fra.
 
+## Lærermodus i spillet
+
+Når `config.js` har adressen til nettappen, får siden en knapp som heter «Lærer».
+
+1. Sett passordet i regnearket: Årslabyrint → Sett lærerpassord (minst 8 tegn).
+2. Publiser en ny versjon av nettappen etter at du har limt inn den nye `code.gs`.
+3. Trykk «Lærer» i spillet og skriv passordet.
+
+I lærermodus kan du:
+- trykke på bokstavene ved et lag for å krysse av porter
+- trykke på knappen ved porten i hallen du har åpen
+- endre navn på lagene, og legge til eller fjerne lag (opptil 8)
+
+Hver endring lagres med en gang i fanen Lagstatus. Du kan like gjerne krysse av direkte i regnearket.
+
+Passordet ligger ikke i spillet eller på GitHub. Nettappen sjekker det hos Google, og passordet er lagret som en hash i skriptets innstillinger. Etter 10 feil passord på 10 minutter stenges lærermodus i 10 minutter. Lærermodus kan bare endre lagnavn og porter, aldri elevdata.
+
+Logg ut med knappen «Logg ut av lærermodus» eller ved å laste siden på nytt. Passordet lagres ikke i nettleseren.
+
 ## Oppdatere lagene i status.json (reserve)
 
 Åpne `status.json` på GitHub, trykk blyanten og legg bokstaven til i listen for laget:

@@ -41,7 +41,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--key);outline-o
 .tools button.act{background:var(--key);color:var(--keyink);border-color:var(--key);font-weight:600}
 .status{font-size:13px;color:#dfe6ff}
 .kp{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--key);color:var(--keyink);font-weight:600;text-decoration:none;font-size:16px}
-.kp[hidden]{display:none}
+.kp[hidden],.tb[hidden]{display:none}
+.tb{min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;padding:0 14px;font-size:16px}
+.tb.act{background:#fff;color:var(--cob);font-weight:600}
 @media(max-width:700px){.top{grid-template-columns:1fr}}
 </style>
 <header class="band top">
@@ -51,6 +53,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--key);outline-o
     <div class="tools">
       <label class="status" for="teamSel">Vis lag</label>
       <select id="teamSel"></select>
+      <button type="button" class="tb" id="teachBtn" hidden>Lærer</button>
       <a class="kp" id="kpBtn" href="#" target="_blank" rel="noopener" hidden>Åpne kompetansepasset</a>
       <span class="status" id="saveStatus"></span>
     </div>
@@ -99,7 +102,7 @@ svg text{paint-order:stroke;stroke:var(--zone);stroke-width:4px}
   <div>
     <h2>Skiftlagene</h2>
     <div id="teams"></div>
-    <p class="note">Laget står i den første hallen der porten ikke er passert. Læreren oppdaterer lagene i filen status.json.</p>
+    <p class="note" id="teamNote">Laget står i den første hallen der porten ikke er passert.</p>
   </div>
 
 <style>
@@ -150,6 +153,35 @@ svg text{paint-order:stroke;stroke:var(--zone);stroke-width:4px}
   <div class="dtop"><b id="dTitle">Skiftbrief</b><button type="button" id="dClose">Lukk</button></div>
   <div class="slide" id="dSlide" aria-live="polite"></div>
   <div class="dnav"><button type="button" id="dPrev">Forrige</button><div class="dots" id="dDots"></div><button type="button" id="dNext">Neste</button></div>
+</div>
+
+<style>
+.keys button{width:30px;height:34px;border-radius:5px;display:grid;place-items:center;font:700 14px "Space Grotesk",sans-serif;border:1px dashed var(--soft);color:var(--soft);background:var(--bg);padding:0}
+.keys button.on{background:var(--key);border:1px solid var(--key);color:var(--keyink)}
+.team input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--bg);color:var(--ink);width:100%;max-width:220px}
+.tact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tact button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:15px}
+.gate button{min-height:44px;border-radius:8px;border:1px solid var(--cob);background:var(--bg);color:var(--ink);padding:0 16px;font-weight:600}
+.gate button.on{background:var(--key);border-color:var(--key);color:var(--keyink)}
+.login{position:fixed;inset:0;z-index:30;background:rgba(10,13,24,.55);display:none;place-items:center;padding:16px}
+.login.open{display:grid}
+.login form{background:var(--bg);color:var(--ink);border-radius:12px;padding:24px;width:min(420px,100%);display:grid;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.login h2{font-size:24px}
+.login input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.login .row{display:flex;gap:8px;justify-content:flex-end}
+.login button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;font-size:16px}
+.login button[type=submit]{background:var(--cob);border-color:var(--cob);color:#fff;font-weight:600}
+.login .err{color:#c0392b;font-size:14px;min-height:1.2em;margin:0}
+</style>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="loginH">
+  <form id="loginForm" autocomplete="off">
+    <h2 id="loginH">Lærer</h2>
+    <p style="margin:0;color:var(--soft);font-size:15px">Skriv lærerpassordet du har satt i regnearket. Du kan bare endre lagnavn og porter.</p>
+    <label for="pw1" class="sr" style="font-size:14px">Passord</label>
+    <input type="password" id="pw1" required>
+    <p class="err" id="loginErr" role="status"></p>
+    <div class="row"><button type="button" id="loginCancel">Avbryt</button><button type="submit" id="loginOk">Logg inn</button></div>
+  </form>
 </div>
 
 <style>
