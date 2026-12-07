@@ -3,10 +3,10 @@
    Z   = hallene (soner) med rom: [navn, oppdrag, kilde]. k = bokstav i EKSAMEN, id = portnummer
    SL  = kjernepunkter på lysbildet for hvert rom (nøkkel = romnavn)
    RES = filmer og ressurser per hall (nøkkel = portnummer 1–7). Tom lenke = bare tekst
-   FORMS = lenke til dørkoden (Microsoft eller Google Forms) per rom. Tom = ingen knapp
+   FORMS_SONE = dørkodeskjema per hall. FORMS = dørkode per rom (valgfritt). Tom = ingen knapp
 */
 
-const VERSJON = "2.0";
+const VERSJON = "2.1";
 
 /* Lenke til malen for kompetansepasset (Google Docs, OneNote eller Word på nett).
    Lim inn lenken mellom anførselstegnene. Tom = ingen knapp. */
@@ -115,6 +115,13 @@ const RES={
 
 const YFF=[{after:2,t:"YFF 1",w:"uke 44–45"},{after:4,t:"YFF 2",w:"uke 6–7"},{after:5,t:"YFF 3",w:"rundt påske"}];
 
+/* Dørkodeskjema per hall (portnummer 1–7). Lages av code.gs: Årslabyrint → Lag dørkodeskjemaer.
+   Kopier linjen fra fanen «Skjemaer» i regnearket og lim den inn her. */
+const FORMS_SONE = {
+  // "1": "https://docs.google.com/forms/d/e/.../viewform",
+};
+
+/* Dørkode per rom (valgfritt). Brukes hvis du heller vil ha egne skjemaer for enkeltrom. */
 const FORMS={
   // "Resepsjonen":"https://forms.office.com/...",
 };

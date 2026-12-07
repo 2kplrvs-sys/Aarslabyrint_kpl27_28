@@ -3,6 +3,17 @@
 Nyeste versjon står øverst. Versjonsnummeret står også nederst på siden og øverst i `code.gs`.
 Spillet og `code.gs` med samme hovednummer hører sammen (2.x med 2.x).
 
+## 2.1 – 07.12.2026
+
+Dørkoder i Google Forms.
+
+- Ny knapp «Ta dørkoden for …» i hver hall, med lenke fra `FORMS_SONE` i `data.js`.
+- `code.gs` 2.1: menyvalget «Lag dørkodeskjemaer (ett per sone)» lager sju quiz-skjemaer med tre flervalgsspørsmål per rom, fasit, poeng og e-postinnsamling, koblet til regnearket. Lenkene og en ferdig linje til `data.js` havner i fanen Skjemaer.
+- `code.gs` 2.1: «Hent dørkoder fra skjema» leser nå svar fra alle skjemaene, ikke bare ett.
+- `code.gs` 2.1: «Oppdater bokstavene til EKSAMEN» retter også sonenavnene i fanen Rom.
+
+Last opp: `index.html`, `app.js`, `data.js` og `VERSJONSLOGG.md`. Lim inn ny `code.gs`, kjør «Lag dørkodeskjemaer», og lim linjen fra fanen Skjemaer inn i `data.js`.
+
 ## 2.0 – 07.12.2026
 
 Passordet er endret fra FAGBREV til EKSAMEN, fordi Vg2 ender med tverrfaglig praktisk eksamen og ikke fagbrev.
