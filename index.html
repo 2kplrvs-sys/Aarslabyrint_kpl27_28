@@ -40,6 +40,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--key);outline-o
 .tools select option{color:#10141f}
 .tools button.act{background:var(--key);color:var(--keyink);border-color:var(--key);font-weight:600}
 .status{font-size:13px;color:#dfe6ff}
+.kp{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--key);color:var(--keyink);font-weight:600;text-decoration:none;font-size:16px}
+.kp[hidden]{display:none}
 @media(max-width:700px){.top{grid-template-columns:1fr}}
 </style>
 <header class="band top">
@@ -49,6 +51,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--key);outline-o
     <div class="tools">
       <label class="status" for="teamSel">Vis lag</label>
       <select id="teamSel"></select>
+      <a class="kp" id="kpBtn" href="#" target="_blank" rel="noopener" hidden>Åpne kompetansepasset</a>
       <span class="status" id="saveStatus"></span>
     </div>
   </div>
@@ -161,6 +164,7 @@ svg text{paint-order:stroke;stroke:var(--zone);stroke-width:4px}
   <div><h3>Dørkoder og kompetansepass</h3><p>Dørkoden tas i skjemaet som rommet lenker til. Det dere leverer i hvert rom, skriver dere inn i kompetansepasset. Læreren vurderer portene og noen utvalgte rom.</p></div>
 </footer>
 
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

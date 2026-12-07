@@ -5,6 +5,11 @@
    RES = filmer og ressurser per hall (nøkkel = bokstav). Tom lenke = bare tekst
    FORMS = lenke til dørkoden (Microsoft eller Google Forms) per rom. Tom = ingen knapp
 */
+
+/* Lenke til malen for kompetansepasset (Google Docs, OneNote eller Word på nett).
+   Lim inn lenken mellom anførselstegnene. Tom = ingen knapp. */
+const KOMPETANSEPASS = "";
+
 const Z=[
 {k:"F",n:"Inngangsporten",w:"Uke 34–35",i:"Klassen møter verket og får adgangskort.",port:"HMS-quiz med verneutstyr, piktogram og nødprosedyrer. Må kunnes før lab.",r:[
 ["Resepsjonen","Velkommen som nyansatt. Elevene ser kartet, blir delt i skiftlag og fyller ut forsiden i kompetansepasset","Kompetansepasset, Loops: introduksjon"],

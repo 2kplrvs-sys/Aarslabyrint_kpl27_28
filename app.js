@@ -69,13 +69,23 @@ $("dNext").addEventListener("click",()=>{if(di<dk.length-1){di++;showSlide()}els
 document.addEventListener("keydown",e=>{if(!$("deck").classList.contains("open"))return;if(e.key==="ArrowRight")$("dNext").click();else if(e.key==="ArrowLeft")$("dPrev").click();else if(e.key==="Escape")closeDeck()});
 const ro=new ResizeObserver(()=>drawMap());ro.observe($("fig"));
 
+if(typeof KOMPETANSEPASS!=="undefined"&&okUrl(KOMPETANSEPASS)){const k=$("kpBtn");k.href=KOMPETANSEPASS;k.hidden=false}
 const h=location.hash.match(/^#([FAGBREV])$/);if(h)hall=Math.max(0,Z.findIndex(z=>z.k===h[1]));
 render();
 
-fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
-  if(Array.isArray(d.lag)&&d.lag.length){LAG=d.lag.slice(0,8).map((t,i)=>({navn:String(t.navn||"Skiftlag "+(i+1)).slice(0,30),porter:Array.isArray(t.porter)?t.porter.map(String):[]}))}
+function bruk(d,kilde){
+  if(!d||!Array.isArray(d.lag)||!d.lag.length)throw new Error("tom");
+  LAG=d.lag.slice(0,8).map((t,i)=>({navn:String(t.navn||"Skiftlag "+(i+1)).slice(0,30),porter:Array.isArray(t.porter)?t.porter.map(String):[]}));
   if(team>=LAG.length)team=0;
-  $("saveStatus").textContent=d.oppdatert?"Lagstatus oppdatert "+String(d.oppdatert).slice(0,20):"";
+  $("saveStatus").textContent="Lagstatus fra "+kilde+(d.oppdatert?", oppdatert "+String(d.oppdatert).slice(0,20):"");
   render();
-}).catch(()=>{$("saveStatus").textContent="Fant ikke status.json"});
+}
+function fraFil(){
+  return fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>bruk(d,"status.json")).catch(()=>{$("saveStatus").textContent="Fant ingen lagstatus"});
+}
+const API=window.AARS_API;
+if(okUrl(API)){
+  const ctl=new AbortController(),tid=setTimeout(()=>ctl.abort(),10000);
+  fetch(API,{signal:ctl.signal}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{clearTimeout(tid);bruk(d,"regnearket")}).catch(()=>{clearTimeout(tid);fraFil()});
+}else fraFil();
 }

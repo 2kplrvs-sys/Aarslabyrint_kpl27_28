@@ -11,7 +11,8 @@ Siden lagrer ingenting om elevene. Den viser bare innhold og hvor skiftlagene st
 | `index.html` | Selve siden | Sjelden |
 | `app.js` | Logikken: kart, rom og presentasjoner | Sjelden |
 | `data.js` | Alt innhold: haller, rom, lysbilder, ressurser og lenker til dørkoder | Når du vil endre et rom eller legge til en lenke |
-| `status.json` | Navn på skiftlagene og hvilke porter de har passert | Etter hver port, og når lagene byttes |
+| `config.js` | Adressen til nettappen i Google Sheets som gir lagstatus | Én gang, når nettappen er publisert |
+| `status.json` | Reserve: lagstatus hvis nettappen ikke svarer | Bare hvis du ikke bruker nettappen |
 | `.nojekyll` | Sørger for at GitHub Pages viser filene som de er | Aldri |
 
 ## Legge siden ut på GitHub Pages
@@ -29,7 +30,20 @@ En gratis GitHub-konto gir en offentlig side. Bruk derfor lagnavn som «Skiftlag
 2. Velg **Nettsted** og lim inn adressen fra GitHub Pages.
 3. Gi fanen navnet «Årslabyrinten».
 
-## Oppdatere lagene etter en port
+## Lagstatus fra regnearket (anbefalt)
+
+Spillet henter lagnavn og porter fra fanen «Lagstatus» i Google-regnearket. Du krysser bare av der, så oppdateres spillet.
+
+1. Lim inn den nye `code.gs` i Apps Script og lagre. Har du bygget arket før: Årslabyrint → Lag fanen Lagstatus.
+2. Implementer → Ny implementering → Nettapp. Kjør som: Meg. Tilgang: Alle. Kopier adressen som slutter på `/exec`.
+   Har du implementert før, velger du Implementer → Administrer implementeringer → blyanten → Versjon: Ny versjon → Implementer. Da beholder du samme adresse.
+3. Lim adressen inn i `config.js`.
+
+Nettappen sender bare lagnavn og hvilke porter lagene har passert. Den sender aldri elevnavn, e-post eller vurderinger. Bruk lagnavn, ikke elevnavn, i fanen Lagstatus.
+
+Hvis skolens Google-konto ikke tillater tilgang for «Alle», kan ikke spillet hente fra regnearket. Da bruker det `status.json` i stedet. Linjen øverst på siden viser hvor lagstatusen kommer fra.
+
+## Oppdatere lagene i status.json (reserve)
 
 Åpne `status.json` på GitHub, trykk blyanten og legg bokstaven til i listen for laget:
 
@@ -40,6 +54,18 @@ En gratis GitHub-konto gir en offentlig side. Bruk derfor lagnavn som «Skiftlag
 Rekkefølgen på portene er F, A, G, B, R, E, V. Laget står i den første hallen der porten ikke er passert. Endre også `oppdatert` til dagens dato. Trykk «Commit changes», så er siden oppdatert etter kort tid.
 
 Når lagene byttes ved YFF, kan du endre navnene og listene. Elevenes egen fremdrift føres i regnearket, ikke her.
+
+## Legge til lenke til kompetansepasset
+
+Øverst i `data.js` står denne linjen:
+
+```js
+const KOMPETANSEPASS = "";
+```
+
+Lim inn lenken til kopien av malen mellom anførselstegnene, for eksempel lenken til en Google Docs-mal (Del → Kopier lenke) eller en OneNote-side. Da dukker knappen «Åpne kompetansepasset» opp øverst på siden. Bare lenker som starter med `https://` vises.
+
+Tips: En Google Docs-lenke der `/edit` i slutten byttes ut med `/copy`, gir hver elev en egen kopi når de trykker på knappen.
 
 ## Legge til lenke til dørkoden
 
